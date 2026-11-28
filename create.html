@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="style.css">
+    <title>Create Blog</title>
+</head>
+<body>
+<nav>
+  <b>MyBlog</b>
+  <a href="dashboard.html">Dashboard</a>
+</nav>
+
+<div class="container">
+  <h2>Create New Blog</h2>
+  <form onsubmit="saveBlog(event)">
+    <input type="text" id="blogTitle" placeholder="Blog Title" required>
+    <textarea id="blogContent" rows="6" placeholder="You can Write your Blog ..." required></textarea>
+    <button type="submit">Publish Blog</button>
+  </form>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
