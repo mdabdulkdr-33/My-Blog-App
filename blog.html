@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="style.css">
+    <title>Blog Details</title>
+</head>
+<body>
+    <a href="index.html">Back to Home</a>
+    <div id="blogDetails">
+        <h1 id="blogTitle">Loading...</h1>
+        <p id="blogAuthor"></p>
+        <p id="blogContent"></p>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const blogId = params.get('id');
+        fetch(`http://localhost:5000/api/blogs/${blogId}`)
+            .then(res => res.json())
+            .then(blog => {
+                document.getElementById('blogTitle').innerText = blog.title;
+                document.getElementById('blogAuthor').innerText = 'By ' + blog.author;
+                document.getElementById('blogContent').innerText = blog.content;
+            });
+    </script>
+</body>
+</html>
