@@ -25,8 +25,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
 
+
+app.use(express.static(__dirname));
+
 app.get('/', (req, res) => {
-    res.send('MyBlog Backend With Database is Running');
+  res.sendFile(__dirname + '/index.html');
 });
 
 // Register User - Save to Database
@@ -50,15 +53,6 @@ app.post('/api/login', async (req, res) => {
     const token = jwt.sign({ email: user.email, name: user.name }, SECRET, { expiresIn: '1d' });
     res.json({ message: 'Login ho gaya', token: token, user: user });
 });
-
-// Create Blog - Save to Database
-// app.post('/api/blogs', async (req, res) => {
-//     const { title, content, author, category } = req.body;
-//     if (!title || !content) return res.status(400).json({ message: 'Title and Content are required' });
-//     const { data, error } = await supabase.from('blogs').insert([{ title, content, author, category }]).select();
-//     if (error) return res.status(400).json({ message: error.message });
-//     res.status(201).json({ message: 'Blog Created Successfully', blog: data[0] });
-// });
 
 //Get All Blogs WITH Search + Category Filter
 app.post('/api/blogs', verifyToken, async (req, res) => {
