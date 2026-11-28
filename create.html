@@ -8,21 +8,29 @@
     <link rel="stylesheet" href="style.css">
     <title>Create Blog</title>
 </head>
+
 <body>
-<nav>
-  <b>MyBlog</b>
-  <a href="dashboard.html">Dashboard</a>
-</nav>
+    <nav>
+        <b>MyBlog</b>
+        <a href="dashboard.html">Dashboard</a>
+    </nav>
 
-<div class="container">
-  <h2>Create New Blog</h2>
-  <form onsubmit="saveBlog(event)">
-    <input type="text" id="blogTitle" placeholder="Blog Title" required>
-    <textarea id="blogContent" rows="6" placeholder="You can Write your Blog ..." required></textarea>
-    <button type="submit">Publish Blog</button>
-  </form>
-</div>
+    <div class="container">
+        <h2>Create New Blog</h2>
+        <form onsubmit="saveBlog(event)">
+            <input type="text" id="blogTitle" placeholder="Blog Title" required>
+            <select id="blogCategory">
+                <option value="Technology">Technology</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="General">General</option>
+            </select>
+            <textarea id="blogContent" rows="6" placeholder="You can Write your Blog ..." required></textarea>
+            <button type="submit">Publish Blog</button>
+        </form>
+    </div>
 
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
+
 </html>

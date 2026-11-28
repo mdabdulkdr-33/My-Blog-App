@@ -8,21 +8,31 @@
     <link rel="stylesheet" href="style.css">
     <title>Dashboard</title>
 </head>
+
 <body>
-<nav>
-  <b>MyBlog - Dashboard</b>
-  <div>
-    <a href="index.html">Home</a>
-    <a href="create.html">Create Blog</a>
-  </div>
-</nav>
+    <nav>
+        <b>MyBlog - Dashboard</b>
+        <div>
+            <a href="index.html">Home</a>
+            <a href="create.html">Create Blog</a>
+        </div>
+    </nav>
 
-<div class="container">
-  <h2>My Blogs</h2>
-  <p id="welcomeText">Welcome User!</p>
-  <div id="myBlogs"></div>
-</div>
+    <div class="container">
+        <input type="text" id="searchInput" placeholder="Search blog by title..." onkeyup="loadBlogsFromDB()">
+        <select id="categoryFilter" onchange="loadBlogsFromDB()">
+            <option value="All">All Categories</option>
+            <option value="Technology">Technology</option>
+            <option value="Travel">Travel</option>
+            <option value="Education">Education</option>
+            <option value="General">General</option>
+        </select>
+        <h2>My Blogs</h2>
+        <p id="welcomeText">Welcome User!</p>
+        <div id="myBlogs"></div>
+    </div>
 
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
+
 </html>
