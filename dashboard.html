@@ -15,6 +15,7 @@
         <div>
             <a href="index.html">Home</a>
             <a href="create.html">Create Blog</a>
+            <button onclick="logout()">Logout</button>
         </div>
     </nav>
 
@@ -31,6 +32,17 @@
         <p id="welcomeText">Welcome User!</p>
         <div id="myBlogs"></div>
     </div>
+
+    <script>
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        }
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+    </script>
 
     <script src="script.js"></script>
 </body>

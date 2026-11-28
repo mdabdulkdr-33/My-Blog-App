@@ -9,6 +9,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "cors": "^2.8.5",
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3"
   }
 }

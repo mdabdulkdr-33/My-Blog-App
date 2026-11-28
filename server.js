@@ -1,3 +1,19 @@
+const jwt = require('jsonwebtoken');
+const SECRET = 'kadir-secret-123';
+
+// Check Token
+function verifyToken(req, res, next) {
+    const token = req.headers['authorization'];
+    if (!token) return res.status(401).json({ error: 'Login karo pehle' });
+    try {
+        const decoded = jwt.verify(token.split(' ')[1], SECRET);
+        req.user = decoded;
+        next();
+    } catch (e) {
+        return res.status(401).json({ error: 'Token kharab hai' });
+    }
+}
+
 const express = require('express');
 const cors = require('cors');
 const supabase = require('./supabase');
@@ -27,32 +43,42 @@ app.post('/api/register', async (req, res) => {
 // Login User - Check From Database
 app.post('/api/login', async (req, res) => {
     const { email, password } = req.body;
-    const { data, error } = await supabase.from('users').select('*').eq('email', email).eq('password', password).single();
-    if (error || !data) return res.status(401).json({ message: 'Invalid Email or Password' });
-    res.json({ message: 'Login Successful', user: { id: data.id, name: data.name, email: data.email } });
+    const { data: user } = await supabase.from('users').select('*').eq('email', email).eq('password', password).single();
+
+    if (!user) return res.json({ error: 'Galat email/password' });
+
+    const token = jwt.sign({ email: user.email, name: user.name }, SECRET, { expiresIn: '1d' });
+    res.json({ message: 'Login ho gaya', token: token, user: user });
 });
 
 // Create Blog - Save to Database
-app.post('/api/blogs', async (req, res) => {
-    const { title, content, author, category } = req.body;
-    if (!title || !content) return res.status(400).json({ message: 'Title and Content are required' });
-    const { data, error } = await supabase.from('blogs').insert([{ title, content, author, category }]).select();
+// app.post('/api/blogs', async (req, res) => {
+//     const { title, content, author, category } = req.body;
+//     if (!title || !content) return res.status(400).json({ message: 'Title and Content are required' });
+//     const { data, error } = await supabase.from('blogs').insert([{ title, content, author, category }]).select();
+//     if (error) return res.status(400).json({ message: error.message });
+//     res.status(201).json({ message: 'Blog Created Successfully', blog: data[0] });
+// });
+
+//Get All Blogs WITH Search + Category Filter
+app.post('/api/blogs', verifyToken, async (req, res) => {
+    const { title, content, category } = req.body;
+    const { data, error } = await supabase.from('blogs').insert([{
+        title, content, category,
+        author: req.user.name,
+        author_email: req.user.email
+    }]).select();
     if (error) return res.status(400).json({ message: error.message });
     res.status(201).json({ message: 'Blog Created Successfully', blog: data[0] });
 });
 
-//Get All Blogs WITH Search + Category Filter
-app.get('/api/blogs', async (req, res) => {
-    const { search, category } = req.query;
-    let query = supabase.from('blogs').select('*').order('created_at', { ascending: false });
-    if (category && category !== 'All') {
-        query = query.eq('category', category);
-    }
-    if (search) {
-        query = query.ilike('title', `%${search}%`);
-    }
-    const { data, error } = await query;
-    if (error) return res.status(400).json({ message: error.message });
+app.get('/api/blogs', verifyToken, async (req, res) => {
+    const { data } = await supabase.from('blogs').select('*').order('id', { ascending: false });
+    res.json(data || []);
+});
+
+app.get('/api/blogs', verifyToken, async (req, res) => {
+    const { data } = await supabase.from('blogs').select('*').eq('author_email', req.user.email).order('id', { ascending: false });
     res.json(data);
 });
 

@@ -1,88 +1,95 @@
-function registerUser(event) {
+const API = 'http://localhost:5000/api';
+
+// Register
+async function registerUser(event) {
   event.preventDefault();
   let name = document.getElementById("regName").value;
   let email = document.getElementById("regEmail").value;
   let pass = document.getElementById("regPass").value;
-
-  localStorage.setItem("userName", name);
-  localStorage.setItem("userEmail", email);
-  localStorage.setItem("userPass", pass);
-
-  alert("Registration Successfully!!");
-  window.location.href = "login.html";
+  const res = await fetch(API + '/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, email: email, password: pass })
+  });
+  const data = await res.json();
+  if (data.user) {
+    alert("Registration Successfully!");
+    window.location.href = "login.html";
+  } else {
+    alert(data.message);
+  }
 }
 
+// Login
 function loginUser(event) {
   event.preventDefault();
   let email = document.getElementById("loginEmail").value;
   let pass = document.getElementById("loginPass").value;
-
-  let savedEmail = localStorage.getItem("userEmail");
-  let savedPass = localStorage.getItem("userPass");
-
-  if (email == savedEmail && pass == savedPass) {
-    alert("Login successfully!!");
-    window.location.href = "dashboard.html";
-  } else {
-    alert("Wrong Email and Password!!");
-  }
+  fetch(API + '/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email, password: pass })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      alert("Login successfully!!");
+      window.location.href = "dashboard.html";
+    } else {
+      alert("Wrong Email and Password!!");
+    }
+  });
 }
 
+// create Blog
 async function saveBlog(event) {
   event.preventDefault();
   let title = document.getElementById("blogTitle").value;
   let content = document.getElementById("blogContent").value;
   let category = document.getElementById("blogCategory") ? document.getElementById("blogCategory").value : 'General';
-  let author = localStorage.getItem("userName") || "User";
+  let token = localStorage.getItem("token");
+  if (!token) { alert("Pehle Login karo!"); window.location.href = "login.html"; return; }
 
-  let res = await fetch('http://localhost:5000/api/blogs', {
+  let res = await fetch(API + '/blogs', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: title, content: content, category: category, author: author })
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ title, content, category })
   });
   let data = await res.json();
-
-  alert("Published Your Blog!!");
-  window.location.href = "dashboard.html";
-}
-
-let blogBox = document.getElementById("myBlogs");
-if (blogBox) {
-  let blogs = JSON.parse(localStorage.getItem("blogs")) || [];
-  let name = localStorage.getItem("userName") || "User";
-  document.getElementById("welcomeText").innerText = "Welcome " + name + "!";
-
-  if (blogs.length == 0) {
-    blogBox.innerHTML = "<p>Empty Blog! You can click Create Blog.</p>";
+  if (res.ok) {
+    alert("Published Your Blog!!");
+    window.location.href = "dashboard.html";
   } else {
-    blogs.forEach(function(blog) {
-      blogBox.innerHTML += "<div class='blog-card'><h3>" + blog.title + "</h3><p>" + blog.content + "</p></div>";
-    });
+    alert(data.message || "Publish nahi hua!");
   }
 }
 
-//CRUD : Update / Delete / Search / Filter
-const API = 'http://localhost:5000/api';
-
+// Dashboard
 async function loadBlogsFromDB() {
   let blogBox = document.getElementById("myBlogs");
   if (!blogBox) return;
 
+  // Welcome naam sahi se
+  let user = JSON.parse(localStorage.getItem("user") || "{}");
+  let welcome = document.getElementById("welcomeText");
+  if (welcome) welcome.innerText = "Welcome " + (user.name || "User") + "!";
+
+  let token = localStorage.getItem("token");
   let search = document.getElementById("searchInput") ? document.getElementById("searchInput").value : '';
   let category = document.getElementById("categoryFilter") ? document.getElementById("categoryFilter").value : 'All';
-
   let url = API + '/blogs?';
   if (search) url += `search=${encodeURIComponent(search)}&`;
-  if (category) url += `category=${encodeURIComponent(category)}`;
+  if (category && category !== 'All') url += `category=${encodeURIComponent(category)}`;
 
-  let res = await fetch(url);
+  let res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
   let blogs = await res.json();
 
-  if (!blogs.length) {
+  if (!Array.isArray(blogs) || !blogs.length) {
     blogBox.innerHTML = "<p>Empty Blog! You can click Create Blog.</p>";
     return;
   }
-
   blogBox.innerHTML = "";
   blogs.forEach(function(blog) {
     blogBox.innerHTML += `
@@ -98,22 +105,22 @@ async function loadBlogsFromDB() {
 
 async function deleteBlog(id) {
   if (!confirm("Delete this blog?")) return;
-  let res = await fetch(API + '/blogs/' + id, { method: 'DELETE' });
+  let token = localStorage.getItem("token");
+  let res = await fetch(API + '/blogs/' + id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
   let data = await res.json();
   alert(data.message);
   loadBlogsFromDB();
 }
 
-function editBlog(id) {
-  window.location.href = "edit.html?id=" + id;
-}
+function editBlog(id) { window.location.href = "edit.html?id=" + id; }
 
 async function loadEditBlog() {
   let idInput = document.getElementById("editId");
   if (!idInput) return;
   let id = new URLSearchParams(window.location.search).get('id');
   idInput.value = id;
-  let res = await fetch(API + '/blogs/' + id);
+  let token = localStorage.getItem("token");
+  let res = await fetch(API + '/blogs/' + id, { headers: { 'Authorization': 'Bearer ' + token } });
   let blog = await res.json();
   document.getElementById("blogTitle").value = blog.title;
   document.getElementById("blogContent").value = blog.content;
@@ -126,10 +133,10 @@ async function updateBlog(event) {
   let title = document.getElementById("blogTitle").value;
   let content = document.getElementById("blogContent").value;
   let category = document.getElementById("blogCategory") ? document.getElementById("blogCategory").value : 'General';
-
+  let token = localStorage.getItem("token");
   let res = await fetch(API + '/blogs/' + id, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify({ title, content, category })
   });
   let data = await res.json();
