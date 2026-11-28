@@ -1,4 +1,4 @@
-const API = 'http://localhost:5000/api';
+const API = 'https://my-blog-app-delta-two.vercel.app/api';
 
 // Register
 async function registerUser(event) {
