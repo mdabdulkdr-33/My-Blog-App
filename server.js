@@ -98,6 +98,7 @@ app.delete('/api/blogs/:id', async (req, res) => {
     res.json({ message: 'Blog Deleted Successfully' });
 });
 
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(5000, () => console.log('Server running...'));
+}
+module.exports = app;
